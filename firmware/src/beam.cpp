@@ -17,7 +17,7 @@ static const CRGB LAVENDER(0xC9, 0xA2, 0xF0);
 void beam_init() {
   FastLED.addLeds<WS2812B, BEAM_PIN, GRB>(leds, BEAM_NUM_LEDS);
   FastLED.setBrightness(levels[levelIdx]);
-  FastLED.setMaxPowerInVoltsAndMilliamps(5, 900);   // leaves ~1 A for the board on a 2 A supply
+  FastLED.setMaxPowerInVoltsAndMilliamps(5, BEAM_MAX_MA);
   fill_solid(leds, BEAM_NUM_LEDS, CRGB::Black);
   FastLED.show();
 }

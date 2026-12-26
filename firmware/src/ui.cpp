@@ -314,9 +314,9 @@ void ui_init() {
   lv_init();
   lv_tick_set_cb(tick_cb);
   alignas(4) static uint8_t drawBuf[SCREEN_W * 40 * 2];   // 40-line partial buffer, 25.6 KB; LVGL asserts 4-byte alignment
-  // The panel is 240x320 portrait; rotate to landscape. Use ROTATION_270 if yours is upside down.
+  // The panel is 240x320 portrait; rotate to landscape, the way up set by SCREEN_FLIP in config.h.
   disp = lv_tft_espi_create(240, 320, drawBuf, sizeof drawBuf);
-  lv_display_set_rotation(disp, LV_DISPLAY_ROTATION_90);
+  lv_display_set_rotation(disp, SCREEN_FLIP ? LV_DISPLAY_ROTATION_270 : LV_DISPLAY_ROTATION_90);
   // backlight PWM (TFT_eSPI drove it as a plain output during init)
   ledcSetup(0, 5000, 8);
   ledcAttachPin(TFT_BL_PIN, 0);

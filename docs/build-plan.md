@@ -11,7 +11,7 @@ Status on 2026-12-25. Nothing is bought yet. Each gate must pass before moving o
 | Plinth parts, board, plug and CN1 lead collide? | Done: `tools/check_fit.sh`, 10 of 10 clear with estimated sizes |
 | Tube fits the slicer's 250 mm limit | Done: 248 mm |
 | Filament enough | Done: 773 g for the arena and plinth, 16 g white for the beam, sliced (section 5). The two spools on hand cover it |
-| Firmware fixes (section 2) | **Started**: 1 and 2 done, 3 to 9 left |
+| Firmware fixes (section 2) | Done, not yet run on a real board |
 | Build guide and overview rewritten for this design | **Not started** |
 | Slice every part in Bambu Studio | Done 2026-12-25 with 02.09.02.65, P1S 0.4, Generic PLA. Three parts need supports: console test, plinth ring, arena base |
 
@@ -24,13 +24,20 @@ Status on 2026-12-25. Nothing is bought yet. Each gate must pass before moving o
    first switched on, or first set up, during a game shows the next game instead of that one.
 2. ~~Replace the fixtures that hid this~~ **Done 2026-12-25.** `test/test_follow` replays the end of
    DEN @ GS, recorded from ESPN the way the board polls it, and simulates a full night and the next game.
-3. Move fetching to a task on core 0 so screen and beam don't stall during polls.
-4. Add a 60 s watchdog, a FastLED wait timeout and a 15 s TLS handshake timeout.
-5. Lower the strip cap to 500 mA.
-6. Rotate the UI 180 degrees for the USB-right mount (`LV_DISPLAY_ROTATION_270`, confirm on the board).
-7. Add display inversion for the dual-USB panel, and correct the ST7789 recipe.
-8. Keep the setup portal open until WiFi is saved; close it if WiFi returns.
-9. Remove the unreachable light-sensor check.
+3. ~~Screen and beam stall during polls~~ **Done.** Fetching runs on its own task on core 0.
+4. ~~Nothing recovers a frozen board~~ **Done.** It restarts if the main loop stops for 60 s or a fetch
+   hangs for 3 minutes. A TLS handshake gives up after 15 s and an LED update after 0.1 s.
+5. ~~Strip cap too high~~ **Done.** 500 mA (`BEAM_MAX_MA`).
+6. ~~Screen upside down in the USB-right mount~~ **Done**, to confirm on the board. `SCREEN_FLIP` in
+   `config.h` turns it back.
+7. ~~Inverted colors on dual-USB boards~~ **Done**, to confirm on the board. `platformio.ini` says what
+   to change for a micro-USB-only board or an ST7789 panel.
+8. ~~Setup portal closes too early or never~~ **Done** (`firmware/src/wifi_watch.h`). With no network
+   saved it stays open until one is. With one saved it closes after 3 minutes, unless a phone is joined
+   to it, and tries that network for 2 minutes before opening again.
+9. ~~Unreachable light-sensor check~~ **Removed.**
+
+Items 3 to 9 were done on 2026-12-25. None of this has run on a real board.
 
 Gate: `tools/validate.sh` passes, then run against a real Kings game while it is being played.
 
@@ -40,7 +47,7 @@ Gate: `tools/validate.sh` passes, then run against a real Kings game while it is
 2. Flash `cyd_demo`. Confirm screen colors, orientation and touch.
 3. Connect the **uncut** strip with temporary joints and run the beam test. Confirm the first LED,
    colors and steady power.
-4. Measure: plug length, stack depth, lead lengths, `screen_ofs_x`, CN1 position, light sensor position.
+4. Measure: plug length, stack depth, lead lengths, `screen_ofs_x`, CN1 position.
 
 Gate: any failure here is an Amazon return, with nothing cut or printed.
 

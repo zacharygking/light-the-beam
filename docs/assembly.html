@@ -732,7 +732,7 @@ pio run -e cyd_demo -t upload</pre>
       <h3 style="margin-top:14pt">Automatic behaviour</h3>
       <div class="kv">
         <div><span>After a win</span><span>The beam stays lit up to 12 hours, until you tap it off, or until the next game shows up on the schedule.</span></div>
-        <div><span>At night</span><span>Screen dims 11 pm–7 am, and whenever the room is dark (the board has a light sensor).</span></div>
+        <div><span>At night</span><span>Screen dims 11 pm–7 am.</span></div>
         <div><span>Power loss</span><span>Reboots into the current state in ~15 seconds; WiFi is remembered.</span></div>
         <div><span>New WiFi</span><span>If it can't find the saved network for 20 seconds after boot, KingsBeam-Setup opens again. Repeat step 21.</span></div>
       </div>
@@ -750,8 +750,8 @@ pio run -e cyd_demo -t upload</pre>
   <table>
     <tr><th style="width:2.3in">Symptom</th><th>Try</th></tr>
     <tr><td>Screen stays dark</td><td>Use the 2 A adapter, not a laptop. Try the board's other USB port if it has two. Check the cable is a data cable if you're flashing.</td></tr>
-    <tr><td>Colours inverted or milky</td><td>You have the other board variant. In <code>firmware/platformio.ini</code>, comment out <code>ILI9341_2_DRIVER</code> and enable the <code>ST7789_DRIVER</code> + <code>TFT_INVERSION_ON</code> lines noted there; reflash.</td></tr>
-    <tr><td>Picture upside down</td><td>In <code>firmware/src/ui.cpp</code> change <code>LV_DISPLAY_ROTATION_90</code> to <code>_270</code>; reflash.</td></tr>
+    <tr><td>Colours inverted or milky</td><td>You have the other board variant. In <code>firmware/platformio.ini</code>, delete the <code>TFT_INVERSION_ON</code> line; reflash. If that doesn't fix it, use the <code>ST7789_DRIVER</code> swap described beside it.</td></tr>
+    <tr><td>Picture upside down</td><td>In <code>firmware/src/config.h</code> change <code>SCREEN_FLIP</code> from 1 to 0; reflash.</td></tr>
     <tr><td>Screen off-centre in the window</td><td>Adjust <code>screen_ofs_x</code> / <code>screen_ofs_y</code> in <code>models/plinth.scad</code> by the offset in mm, <code>make</code>, reprint the console test part.</td></tr>
     <tr><td>Beam never lights, even on tap</td><td>Unplug. Check red → VIN (not 3V3), green → IO22 (not IO27), white → GND. Check the strip's arrows point away from the wired end. Check each lever nut grips (tug test).</td></tr>
     <tr><td>Only LED 1 lights / random colours</td><td>Data signal is marginal. Shorten the green lead to the minimum, or add the 74AHCT125 level shifter between IO22 and the strip's green wire.</td></tr>

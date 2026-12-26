@@ -27,6 +27,7 @@ class EspnClient {
     // desk toy reading public scores, so we accept the risk of an unverified TLS peer.
     client_.setInsecure();
     client_.setTimeout(HTTP_TIMEOUT_MS / 1000);
+    client_.setHandshakeTimeout(TLS_TIMEOUT_S);
     http_.setReuse(true);
     http_.setTimeout(HTTP_TIMEOUT_MS);
   }
@@ -74,5 +75,47 @@ FetchResult fetchTracked(const GameState& tracked, GameState& out, int waits, in
   };
   return followGame<String>(get, tracked, out, waits);
 }
+
+// ---- the fetch task ----
+// Jobs and replies are copied through one-slot queues, so the two tasks never share a GameState.
+static QueueHandle_t jobs = nullptr, replies = nullptr;
+static bool busy = false;          // main loop only
+static uint32_t startedAt = 0;     // main loop only
+
+static void fetchTask(void*) {
+  FetchJob job;
+  for (;;) {
+    xQueueReceive(jobs, &job, portMAX_DELAY);
+    FetchReply reply;
+    reply.following = job.following;
+    reply.result = job.following ? fetchTracked(job.tracked, reply.game, job.waits, &reply.httpCode)
+                                 : fetchNext(reply.game, &reply.httpCode);
+    log_i("fetch task: %u bytes of stack never used", uxTaskGetStackHighWaterMark(nullptr));
+    xQueueOverwrite(replies, &reply);
+  }
+}
+
+void fetchTaskStart() {
+  jobs = xQueueCreate(1, sizeof(FetchJob));
+  replies = xQueueCreate(1, sizeof(FetchReply));
+  // Core 0, beside the WiFi stack; the Arduino loop (screen, touch, beam) has core 1 to itself.
+  xTaskCreatePinnedToCore(fetchTask, "fetch", 12 * 1024, nullptr, 1, nullptr, 0);
+}
+
+bool fetchBegin(const FetchJob& job) {
+  if (busy) return false;
+  busy = true;
+  startedAt = millis();
+  xQueueOverwrite(jobs, &job);
+  return true;
+}
+
+bool fetchFinished(FetchReply& reply) {
+  if (!busy || xQueueReceive(replies, &reply, 0) != pdTRUE) return false;
+  busy = false;
+  return true;
+}
+
+uint32_t fetchRunningMs() { return busy ? millis() - startedAt : 0; }
 
 }  // namespace kings

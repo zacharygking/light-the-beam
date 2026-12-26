@@ -24,11 +24,15 @@
 #define POLL_ERROR_MS        (60UL * 1000UL)
 #define PRE_SOON_WINDOW_S    (20L * 60L)             // seconds before tipoff to speed up
 #define HTTP_TIMEOUT_MS      15000
+#define TLS_TIMEOUT_S        15                      // the library default is 120 s
+#define FETCH_STUCK_MS       (3UL * 60UL * 1000UL)   // a fetch this slow is hung: restart
+#define WATCHDOG_S           60                      // the main loop froze this long: restart
 
 // ---- Beam (WS2812B strip) ----------------------------------------------------
 #define BEAM_PIN             22      // CYD connector CN1: GND, IO22, IO27, 3V3
 #define BEAM_NUM_LEDS        14      // 14 x 16.67 mm = 233 mm of strip inside the 250 mm tube
-#define BEAM_MAX_BRIGHTNESS  128     // 0-255; caps current so a 2 A USB charger is plenty
+#define BEAM_MAX_BRIGHTNESS  128     // 0-255
+#define BEAM_MAX_MA          500     // strip and board share the board's 1 A input diode (D1)
 #define BEAM_HOLD_HOURS      12      // stay lit this long after a win (or until tapped off)
 #define BEAM_PURPLE          0x5A2D81
 #define BEAM_PURPLE_BRIGHT   0x8A4DD0
@@ -36,13 +40,13 @@
 // ---- Display / touch (CYD) ---------------------------------------------------
 #define SCREEN_W             320
 #define SCREEN_H             240
+#define SCREEN_FLIP          1       // 1: USB on the right, as in the plinth. 0 turns the picture 180 degrees
 #define TFT_BL_PIN           21
 #define TOUCH_CLK            25
 #define TOUCH_MOSI           32
 #define TOUCH_MISO           39
 #define TOUCH_CS             33
 #define TOUCH_IRQ            36
-#define LDR_PIN              34      // onboard light sensor (higher ADC = darker)
 
 // ---- Night dimming -----------------------------------------------------------
 #define NIGHT_START_HOUR     23

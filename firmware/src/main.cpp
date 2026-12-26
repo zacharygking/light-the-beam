@@ -7,6 +7,7 @@
 #include <WiFi.h>
 #include <Preferences.h>
 #include <time.h>
+#include <esp_task_wdt.h>
 #include "config.h"
 #include "game_state.h"
 #include "beam_policy.h"
@@ -17,20 +18,20 @@
 #include "beam.h"
 #include "touch.h"
 
-// TLS handshakes and LVGL's software renderer both run on the Arduino loop task; the default
-// 8 KB stack is the usual overflow on CYD + LVGL 9 builds.
+// LVGL's software renderer runs on the Arduino loop task; the default 8 KB stack is the usual
+// overflow on CYD + LVGL 9 builds. (HTTPS runs on its own task: kings_api.cpp.)
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 
 #ifndef DEMO_MODE
 #include <WiFiManager.h>
+#include "wifi_watch.h"
 static WiFiManager wm;
-static bool portalActive = false;
-static uint32_t noWifiSince = 0;              // millis() of the first consecutive NoWifi result
-static const uint32_t PORTAL_TIMEOUT_S = 180;  // portal closes itself after this
+static WifiWatch wifiWatch;
+static bool networkSaved = false;             // a home network has been set up
 static uint32_t wifiUpAt = 0;                 // millis() when WiFi last came up
 static GameState tracked;                     // the next or current game; saved to flash (game_tracker.h)
+static bool triedNetwork = false;             // someone just submitted a network on the setup page
 static int winnerWaits = 0;                   // polls in a row that were final without a winner
-static const uint32_t REOPEN_PORTAL_MS = 10UL * 60UL * 1000UL;   // no WiFi this long → offer setup again
 #endif
 
 static Preferences prefs;
@@ -66,49 +67,52 @@ static void applyGame(const GameState& gs) {
   nextPollAt = millis() + pollIntervalMs(game, now, POLL_PRE_MS, POLL_PRE_SOON_MS, POLL_LIVE_MS, POLL_POST_MS, PRE_SOON_WINDOW_S);
 }
 
-static void poll() {
 #ifndef DEMO_MODE
+// Hand the next request to the fetch task. finishPoll() gets the answer, usually 1-3 s later.
+static void startPoll() {
   int64_t now = nowEpoch();
   if (!now && millis() - wifiUpAt < CLOCK_WAIT_MS) {   // the time decides which game to ask about
     nextPollAt = millis() + 500;
     return;
   }
-  GameState gs;
-  int code = 0;
-  if (!haveGame) { ui_show_boot("FETCHING SCHEDULE"); ui_flush(); }
-  bool following = kings::shouldFollow(tracked, now, BEAM_HOLD_HOURS);
-  kings::FetchResult r = following ? kings::fetchTracked(tracked, gs, winnerWaits, &code) : kings::fetchNext(gs, &code);
-  log_i("fetch %s: %s (http %d) heap %u", following ? tracked.eventId : "next", kings::fetchResultName(r), code, ESP.getFreeHeap());
-  winnerWaits = r == kings::FetchResult::Pending ? winnerWaits + 1 : 0;
-  if (r == kings::FetchResult::Ok) {
-    offline = false;
-    noWifiSince = 0;
-    if (following) tracked = gs;   // in RAM only: flash keeps the pre-game copy
-    else if (kings::rememberGame(tracked, gs, now)) prefs.putBytes("track", &tracked, sizeof tracked);
-    applyGame(gs);
-  } else if (r == kings::FetchResult::Pending) {
-    offline = false;
-    noWifiSince = 0;
+  if (!haveGame) ui_show_boot("FETCHING SCHEDULE");
+  kings::FetchJob job;
+  job.following = kings::shouldFollow(tracked, now, BEAM_HOLD_HOURS);
+  job.tracked = tracked;
+  job.waits = winnerWaits;
+  kings::fetchBegin(job);
+}
+
+static void finishPoll(const kings::FetchReply& r) {
+  log_i("fetch %s: %s (http %d) heap %u", r.following ? tracked.eventId : "next", kings::fetchResultName(r.result), r.httpCode, ESP.getFreeHeap());
+  winnerWaits = r.result == kings::FetchResult::Pending ? winnerWaits + 1 : 0;
+  offline = r.result != kings::FetchResult::Ok && r.result != kings::FetchResult::Pending;
+  if (r.result == kings::FetchResult::Ok) {
+    if (r.following) tracked = r.game;   // in RAM only: flash keeps the pre-game copy
+    else if (kings::rememberGame(tracked, r.game, nowEpoch())) prefs.putBytes("track", &tracked, sizeof tracked);
+    applyGame(r.game);
+  } else if (r.result == kings::FetchResult::Pending) {
     nextPollAt = millis() + POLL_LIVE_MS;
   } else {
-    offline = true;
-    if (r == kings::FetchResult::NoWifi) { if (!noWifiSince) noWifiSince = millis(); }
-    else noWifiSince = 0;
-    if (!haveGame) {
-      ui_show_boot(r == kings::FetchResult::NoWifi ? "NO WIFI \xC2\xB7 RETRYING" : "ESPN UNREACHABLE \xC2\xB7 RETRYING");
-      ui_flush();
-    }
+    if (!haveGame) ui_show_boot(r.result == kings::FetchResult::NoWifi ? "NO WIFI \xC2\xB7 RETRYING" : "ESPN UNREACHABLE \xC2\xB7 RETRYING");
     nextPollAt = millis() + POLL_ERROR_MS;
   }
   ui_set_offline(offline);
-#endif
 }
+#endif
 
 // ---- touch -------------------------------------------------------------------
+static bool setupScreenUp() {   // the WiFi instructions are showing: don't draw a game over them
+#ifdef DEMO_MODE
+  return false;
+#else
+  return wifiWatch.portal();
+#endif
+}
 static void onTap() {
   beam_toggle();
   beamLitAt = millis();
-  if (haveGame) ui_show_game(game, beam_is_lit());
+  if (haveGame && !setupScreenUp()) ui_show_game(game, beam_is_lit());
 }
 static void onLongPress() { beam_cycle_brightness(); }
 
@@ -124,10 +128,7 @@ static void nightTick() {
   bool night = (NIGHT_START_HOUR > NIGHT_END_HOUR)
                    ? (lt.tm_hour >= NIGHT_START_HOUR || lt.tm_hour < NIGHT_END_HOUR)
                    : (lt.tm_hour >= NIGHT_START_HOUR && lt.tm_hour < NIGHT_END_HOUR);
-  // the CYD's LDR reads higher in the dark; blend it in so a dark room also dims
-  int ldr = analogRead(LDR_PIN);
-  bool darkRoom = ldr > 3000;
-  ui_set_backlight(night || darkRoom ? BL_NIGHT : BL_DAY);
+  ui_set_backlight(night ? BL_NIGHT : BL_DAY);
 }
 
 // ---- demo mode ---------------------------------------------------------------
@@ -162,22 +163,70 @@ static void demoTick() {
 
 // ---- WiFi --------------------------------------------------------------------
 #ifndef DEMO_MODE
-static void onWifiUp(const char* how) {
-  portalActive = false;
-  noWifiSince = 0;
+// Put the scoreboard back after a setup or status screen, or show a message if there is no game yet.
+static void showGameOr(const char* msg) {
+  if (!haveGame) { ui_show_boot(msg); return; }
+  ui_show_game(game, beam_is_lit());
+  ui_set_offline(offline);
+}
+
+static void onWifiUp() {
+  if (wm.getConfigPortalActive()) wm.stopConfigPortal();   // it connected without the portal noticing
+  networkSaved = true;
   wifiUpAt = millis();
-  log_i("WiFi connected (%s): %s", how, WiFi.localIP().toString().c_str());
+  log_i("WiFi connected: %s", WiFi.localIP().toString().c_str());
   configTzTime(TZ_POSIX, NTP_SERVER);
-  ui_show_boot("CONNECTED");
-  ui_flush();
+  showGameOr("CONNECTED");
   nextPollAt = millis() + 1000;
 }
 
-static void openPortal() {
-  portalActive = true;
-  ui_show_wifi_setup(WIFI_PORTAL_SSID);
-  ui_flush();
-  wm.startConfigPortal(WIFI_PORTAL_SSID);   // non-blocking; loop() drives wm.process()
+static void networkTick() {
+  if (wifiWatch.portal()) {
+    wm.process();   // blocks for up to ~25 s while it tries a new password
+    if (triedNetwork && WiFi.status() != WL_CONNECTED) {
+      // Wrong password: stop retrying it, because each retry can drop the phone off the setup page.
+      WiFi.disconnect();
+      WiFi.enableSTA(false);
+    }
+    triedNetwork = false;
+  }
+  switch (wifiWatch.step(WiFi.status() == WL_CONNECTED, wm.getConfigPortalActive(), millis())) {
+    case WifiEvent::Up:
+      onWifiUp();
+      break;
+    case WifiEvent::OpenPortal:           // moved house, new router
+      log_i("no WiFi: opening the setup portal");
+      wm.setConfigPortalTimeout(portalTimeoutS(networkSaved));
+      wm.startConfigPortal(WIFI_PORTAL_SSID);   // returns at once; the AP callback shows the instructions
+      break;
+    case WifiEvent::PortalClosed:         // nobody used it: the router may be back by now
+      log_i("setup portal timed out: trying the saved network");
+      WiFi.mode(WIFI_STA);
+      WiFi.begin();
+      offline = true;
+      showGameOr("NO WIFI \xC2\xB7 RETRYING");
+      nextPollAt = millis() + POLL_ERROR_MS;
+      break;
+    case WifiEvent::None:
+      break;
+  }
+
+  kings::FetchReply reply;
+  bool answered = kings::fetchFinished(reply);
+  if (wifiWatch.portal()) return;         // the setup screen is up: an answer from before it is stale
+  if (answered) finishPoll(reply);
+  if (kings::fetchRunningMs() > FETCH_STUCK_MS) {
+    log_e("fetch task hung: restarting");
+    ESP.restart();
+  }
+  // Not during a request: finishPoll() would then replace the repoll below with a 10 minute wait.
+  if (!timeSynced && nowEpoch() && !kings::fetchRunningMs()) {
+    timeSynced = true;
+    log_i("time synced");
+    nextPollAt = millis();   // a poll made without the clock could not follow a live game
+    if (haveGame) ui_show_game(game, beam_is_lit());
+  }
+  if (!kings::fetchRunningMs() && (int32_t)(millis() - nextPollAt) >= 0) startPoll();
 }
 #endif
 
@@ -234,72 +283,46 @@ void setup() {
   struct timeval tv = {.tv_sec = 1791252000 - 2 * 86400 - 4 * 3600, .tv_usec = 0};
   settimeofday(&tv, nullptr);
 #else
+  kings::fetchTaskStart();
   WiFi.mode(WIFI_STA);
+  networkSaved = wm.getWiFiIsSaved();
   wm.setConfigPortalBlocking(false);
   wm.setConnectTimeout(20);
-  // The portal closes itself after 3 minutes. If credentials are saved (a router that was
-  // still booting after a power cut), restart and try them again instead of sitting on the
-  // setup screen forever.
-  wm.setConfigPortalTimeout(PORTAL_TIMEOUT_S);
-  wm.setConfigPortalTimeoutCallback([]() {
-    if (wm.getWiFiIsSaved()) { log_i("portal timed out with saved creds: restarting"); ESP.restart(); }
-  });
+  wm.setSaveConnectTimeout(20);   // the default, 60 s, would trip the watchdog on a mistyped password
+  wm.setAPClientCheck(true);      // never close the portal while a phone is joined to it
+  wm.setConfigPortalTimeout(portalTimeoutS(networkSaved));
+  wm.setPreSaveConfigCallback([] { triedNetwork = true; });
   wm.setAPCallback([](WiFiManager*) {
-    portalActive = true;
     ui_show_wifi_setup(WIFI_PORTAL_SSID);
     ui_flush();
   });
   ui_show_boot("CONNECTING TO WIFI");
   ui_flush();
-  if (wm.autoConnect(WIFI_PORTAL_SSID)) onWifiUp("boot");
-  nextPollAt = millis() + 1500;
+  if (!wm.autoConnect(WIFI_PORTAL_SSID)) wifiWatch.portalOpened();
 #endif
+  // Restart if the loop below ever stops coming around.
+  esp_task_wdt_init(WATCHDOG_S, true);
+  esp_task_wdt_add(nullptr);
 }
 
 void loop() {
+  esp_task_wdt_reset();
   time_t now = time(nullptr);
   ui_tick(now);
   beam_tick();
   touch_tick();
   nightTick();
 
-#ifdef DEMO_MODE
-  demoTick();
-#else
-  if (portalActive) {
-    wm.process();
-    if (WiFi.status() == WL_CONNECTED) onWifiUp("portal");
-    else if (!wm.getConfigPortalActive()) {   // closed by its timeout without saved creds
-      portalActive = false;
-      ui_show_boot("NO WIFI \xC2\xB7 RETRYING");
-      ui_flush();
-      nextPollAt = millis() + POLL_ERROR_MS;
-    }
-    return;
-  }
-  if (!timeSynced && nowEpoch()) {
-    timeSynced = true;
-    log_i("time synced");
-    nextPollAt = millis();   // a poll made without the clock could not follow a live game
-    if (haveGame) ui_show_game(game, beam_is_lit());
-  }
-  if ((int32_t)(millis() - nextPollAt) >= 0) {
-    poll();
-  }
-  // Saved network gone for good (moved house, new router): offer the setup portal again.
-  if (noWifiSince && millis() - noWifiSince > REOPEN_PORTAL_MS) {
-    log_i("no WiFi for %lu s: reopening the setup portal", (unsigned long)((millis() - noWifiSince) / 1000));
-    noWifiSince = 0;
-    openPortal();
-    return;
-  }
-#endif
-
   // beam hold timeout after a win (or a manual light)
   if (beam_is_lit() && beamLitAt && millis() - beamLitAt > (uint32_t)BEAM_HOLD_HOURS * 3600000UL) {
     beam_set_mode(BeamMode::Off);
     beamLitAt = 0;
-    if (haveGame) ui_show_game(game, false);
+    if (haveGame && !setupScreenUp()) ui_show_game(game, false);
   }
+#ifdef DEMO_MODE
+  demoTick();
+#else
+  networkTick();
+#endif
   delay(5);
 }

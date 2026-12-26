@@ -19,7 +19,7 @@ The arena base is [Dave Lack's free Printables model](https://www.printables.com
 | **Final** | If the Kings win, the beam rises from the base like the real one and holds purple for up to 12 hours. |
 | **Touch** | Tap to light the beam yourself. Hold for a second to step brightness. |
 | **Setup** | First boot opens a `KingsBeam-Setup` WiFi network; join it from a phone and pick your home WiFi. Nothing is typed into code. |
-| **Night** | Screen dims 11 pm to 7 am and whenever the room is dark. |
+| **Night** | Screen dims 11 pm to 7 am. |
 
 ## How it's built
 
@@ -86,7 +86,7 @@ Print the console test part (`plinth_test.stl`, about 2 hours with tree supports
 
 ## Status
 
-Firmware builds and the parser is tested against real responses, but nothing has run on hardware yet. The three things most likely to need a tweak on first flash are display rotation, the touch pressure threshold, and the first LED's data level. Following a live game was tested by replaying a real one recorded from ESPN. Remaining firmware work is in the [build plan](docs/build-plan.md).
+Firmware builds and the parser is tested against real responses, but nothing has run on hardware yet. The three things most likely to need a tweak on first flash are display rotation, the touch pressure threshold, and the first LED's data level. Following a live game was tested by replaying a real one recorded from ESPN. What to check once the parts arrive is in the [build plan](docs/build-plan.md).
 
 ## Live win probability (v2, on the bench)
 
