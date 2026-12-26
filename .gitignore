@@ -14,3 +14,5 @@ models/printables/*
 .DS_Store
 # Per-game ESPN summaries cached by tools/fetch_pbp.py (~100 MB, regenerable)
 data/raw/
+# Local Claude Code working files
+.claude/

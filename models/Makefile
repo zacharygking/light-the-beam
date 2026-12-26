@@ -5,7 +5,9 @@ OPENSCAD ?= $(shell command -v openscad 2>/dev/null || echo /Applications/OpenSC
 OUT = exports
 
 TARGETS = $(OUT)/plinth.stl $(OUT)/plinth_top.stl $(OUT)/plinth_lid.stl $(OUT)/plinth_test.stl \
-          $(OUT)/beam_tube.stl $(OUT)/beam_spine.stl $(OUT)/beam_socket.stl
+          $(OUT)/beam_tube.stl $(OUT)/beam_spine.stl $(OUT)/beam_socket.stl \
+          $(OUT)/beam_test_ring_12.stl $(OUT)/beam_test_ring_16.stl \
+          $(OUT)/beam_test_spine_12.stl $(OUT)/beam_test_spine_16.stl
 
 all: $(TARGETS)
 
@@ -26,6 +28,10 @@ $(OUT)/beam_spine.stl: strip_holder.scad | $(OUT)
 	$(OPENSCAD) -o $@ -D 'part="spine"' $<
 $(OUT)/beam_socket.stl: strip_holder.scad | $(OUT)
 	$(OPENSCAD) -o $@ -D 'part="socket"' $<
+$(OUT)/beam_test_ring_%.stl: beam_tube.scad | $(OUT)
+	$(OPENSCAD) -o $@ -D tube_d=$* -D test_h=60 $<
+$(OUT)/beam_test_spine_%.stl: strip_holder.scad | $(OUT)
+	$(OPENSCAD) -o $@ -D 'part="spine"' -D tube_d=$* -D spine_h=60 $<
 
 clean:
 	rm -f $(TARGETS)

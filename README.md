@@ -38,7 +38,7 @@ The arena base is [Dave Lack's free Printables model](https://www.printables.com
 |---|---|
 | [**Build guide** (PDF)](docs/kings-beam-assembly.pdf) | 15 pages, 22 steps with diagrams: print, flash, beam, arena and plinth, WiFi setup, troubleshooting. |
 | [**Overview** (PDF)](docs/kings-beam-overview.pdf) | What it is and how it works, in five pages. |
-| [**Shopping list** (PDF)](docs/kings-beam-shopping-list.pdf) · [HTML](docs/shopping-list.html) | Four hardware items in one Amazon cart link, filament, free downloads, local pickup in San Francisco. |
+| [**Shopping list** (PDF)](docs/kings-beam-shopping-list.pdf) · [HTML](docs/shopping-list.html) | Hardware and filament from one Amazon order, free downloads, local pickup in San Francisco. |
 | [**Bill of materials**](docs/bom.md) | Sourcing notes, alternatives, prices with tax, wiring table. |
 
 Hardware is about **$41 with tax**, everything bought new; filament is separate.

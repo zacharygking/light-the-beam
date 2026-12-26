@@ -6,22 +6,18 @@
 <title>Light the Beam · Shopping List</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
-  :root { --purple:#5a2d81; --lav:#b48ae6; --ink:#1d1830; --muted:#6b6482; --line:#d9d5e4; --paper:#fff; --tint:#f4f2f8; --ok:#2f7d4f; --amz:#f0a030; }
+  :root { --purple:#5a2d81; --lav:#b48ae6; --ink:#1d1830; --muted:#6b6482; --line:#d9d5e4; --paper:#fff; --tint:#f4f2f8; --ok:#2f7d4f; }
   @page { size: letter; margin: 0.55in; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--tint); color: var(--ink); font-family: Barlow, "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; }
   .wrap { max-width: 7.6in; margin: 0 auto; background: var(--paper); padding: 0.5in 0.55in 0.6in; }
   @media screen { .wrap { margin: 24px auto; box-shadow: 0 2px 20px rgba(0,0,0,.08); border-radius: 6px; } }
-  @media print { body { background: #fff; } .wrap { padding: 0; max-width: none; } }
+  @media print { body { background: #fff; } .wrap { padding: 0; max-width: none; } tr { break-inside: avoid; } }
   h1, h2, h3 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; margin: 0; line-height: 1; }
   h1 { font-weight: 800; font-size: 40pt; }
   h2 { font-weight: 700; font-size: 20pt; margin: 22pt 0 8pt; }
   .eyebrow { font-size: 8pt; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; color: var(--purple); }
   .lede { color: var(--muted); max-width: 60ch; margin: 6pt 0 0; }
-  .cta { display: flex; gap: 12pt; align-items: center; margin: 16pt 0 4pt; flex-wrap: wrap; }
-  .btn { display: inline-block; background: var(--purple); color: #fff; text-decoration: none; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 15pt; padding: 8pt 16pt; border-radius: 4px; }
-  .btn.amz { background: var(--amz); color: #1d1830; }
-  .cta .sm { font-size: 9pt; color: var(--muted); max-width: 40ch; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 6pt 6pt; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { font-size: 7.5pt; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
@@ -45,31 +41,29 @@
 <div class="wrap">
   <div class="eyebrow">Light the Beam · Sacramento Kings desk model</div>
   <h1>SHOPPING LIST</h1>
-  <p class="lede">Everything to build one, with links. Four hardware items in one Amazon cart, filament from wherever you buy it, and the free arena files. Prices are September 2026 and change; the tax line assumes San Francisco (8.625 %).</p>
+  <p class="lede">Everything to build one, with links. All the hardware and filament can come from one Amazon order; the arena files are free downloads. Amazon links, prices and stock were checked live on October 30, 2026, for delivery to 94124 without Prime. Prices change; the tax lines assume San Francisco (8.625 %).</p>
 
-  <div class="cta">
-    <a class="btn amz" href="https://www.amazon.com/gp/aws/cart/add.html?ASIN.1=B0FCXDVBVZ&amp;Quantity.1=1&amp;ASIN.2=B01CDTED80&amp;Quantity.2=1&amp;ASIN.3=B06XGYXVXR&amp;Quantity.3=1&amp;ASIN.4=B0773J79KC&amp;Quantity.4=1">Add all 4 hardware items to Amazon cart</a>
-    <span class="sm">Opens Amazon with the four items below added. If Amazon shows an error, use the individual links; they're the same products.</span>
-  </div>
-
-  <h2>Hardware · one Amazon order</h2>
+  <h2>Hardware · Amazon</h2>
   <table>
     <tr><th>#</th><th>Item</th><th>Where</th><th class="num">Price</th></tr>
-    <tr><td>1</td><td><span class="name">ESP32 display board, ESP32-2432S028R</span><span class="spec">2.8" touch screen "Cheap Yellow Display". Comes with the USB cable and the pigtail leads. Get the single-pack.</span></td><td><a href="https://www.amazon.com/dp/B0FCXDVBVZ">Amazon B0FCXDVBVZ</a></td><td class="num">~$14</td></tr>
-    <tr><td>2</td><td><span class="name">WS2812B LED strip, 5 V, 60 LEDs/m, 1 m</span><span class="spec">BTF-LIGHTING, IP30 (no silicone sleeve), black PCB. You use 14 LEDs; the rest is spare.</span></td><td><a href="https://www.amazon.com/dp/B01CDTED80">Amazon B01CDTED80</a></td><td class="num">~$9</td></tr>
-    <tr><td>3</td><td><span class="name">WAGO 221-413 lever nuts, 10-pack</span><span class="spec">3-conductor, 24–12 AWG. You use 3. Also at Lowe's / Home Depot in the electrical aisle.</span></td><td><a href="https://www.amazon.com/dp/B06XGYXVXR">Amazon B06XGYXVXR</a></td><td class="num">~$8</td></tr>
-    <tr><td>4</td><td><span class="name">USB wall charger, 12 W (5 V 2.4 A)</span><span class="spec">Amazon Basics one-port USB-A. Any 5 V 2 A+ charger works; the board's cable is USB-A → micro-USB.</span></td><td><a href="https://www.amazon.com/dp/B0773J79KC">Amazon B0773J79KC</a></td><td class="num">~$7</td></tr>
-    <tr><td></td><td class="spec" style="color:var(--muted)">Sales tax, San Francisco 8.625 %</td><td></td><td class="num">~$3.30</td></tr>
-    <tr class="total"><td></td><td>Hardware total</td><td></td><td class="num">≈ $41</td></tr>
+    <tr><td>1</td><td><span class="name">ESP32 display board, ESP32-2432S028R</span><span class="spec">DIYmalls 2.8" touch "Cheap Yellow Display". Listing includes the micro-USB cable and the two 4-pin 1.25 mm leads the wiring needs (both end in Dupont, not bare wire). <span class="pill ok">in stock</span></span></td><td><a href="https://www.amazon.com/dp/B0CG2WQGP9">Amazon B0CG2WQGP9</a></td><td class="num">$19.98</td></tr>
+    <tr><td>2</td><td><span class="name">WS2812B LED strip, 5 V, 60 LEDs/m, 1 m</span><span class="spec">BTF-LIGHTING, IP30 (no silicone sleeve), white PCB, so it doesn't show through the unlit tube. You use 14 LEDs; the rest is spare. <span class="pill ok">in stock</span></span></td><td><a href="https://www.amazon.com/dp/B01CDTE9UC">Amazon B01CDTE9UC</a></td><td class="num">$8.99</td></tr>
+    <tr><td>3</td><td><span class="name">WAGO 221-413 lever nuts, 10-pack</span><span class="spec">3-conductor, 24–12 AWG. You use 3. Also at Lowe's / Home Depot in the electrical aisle. <span class="pill ok">in stock</span></span></td><td><a href="https://www.amazon.com/dp/B0GLHLRZR4">Amazon B0GLHLRZR4</a></td><td class="num">$8.15</td></tr>
+    <tr><td>4</td><td><span class="name">USB wall charger, 12 W (5 V 2.4 A)</span><span class="spec">Amazon Basics one-port USB-A. Any 5 V 2 A+ charger works; the board's cable is USB-A → micro-USB. <span class="pill ok">in stock</span></span></td><td><a href="https://www.amazon.com/dp/B0773J79KC">Amazon B0773J79KC</a></td><td class="num">$8.70</td></tr>
+    <tr><td>5</td><td><span class="name">Wire stripper, 22–30 AWG</span><span class="spec">DOWELL. For the board's thin leads.</span></td><td><a href="https://www.amazon.com/dp/B07D25N45F">Amazon B07D25N45F</a></td><td class="num">$6.99</td></tr>
+    <tr><td>6</td><td><span class="name">USB-C to USB-A adapter, 2-pack</span><span class="spec">Syntech. Skip it if your computer has a USB-A port.</span></td><td><a href="https://www.amazon.com/dp/B07CVX3516">Amazon B07CVX3516</a></td><td class="num">$7.99</td></tr>
+    <tr><td></td><td class="spec" style="color:var(--muted)">Sales tax, San Francisco 8.625 %</td><td></td><td class="num">$5.24</td></tr>
+    <tr class="total"><td></td><td>Hardware total</td><td></td><td class="num">≈ $66</td></tr>
   </table>
-  <div class="note"><b>Already have a 5 V 2 A phone charger and some lever nuts?</b> Then it's just the board and the strip: about $25 with tax.</div>
+  <div class="note"><b>Wiring:</b> plug one lead into P1 and the other into CN1. Cut the Dupont ends off the VIN, GND and IO22 wires, strip about 11 mm, fold the bare end back on itself and tug-test each lever nut. Identify wires by the board's printed labels, not their colors.</div>
+    <div class="note"><b>The whole list on Amazon:</b> hardware plus both spools below is $85.78 + $7.40 tax, about $93. Prime quoted free delivery for Sunday, November 1; without Prime it was Wednesday, November 4.</div>
 
-  <h2>Filament · Bambu Lab P1S</h2>
+  <h2>Filament · Amazon, for the Bambu Lab P1S</h2>
   <table>
     <tr><th>Item</th><th>Used for</th><th>Where</th><th class="num">Price</th></tr>
-    <tr><td><span class="name">Bambu PLA Basic, Silver, 1 kg</span><span class="spec">with spool $18.99 · refill $15.99 <span class="pill ok">price read from store</span></span></td><td>arena base, lid, plinth ring, top plate, bottom lid (~480 g)</td><td><a href="https://us.store.bambulab.com/products/pla-basic-filament">Bambu US store</a></td><td class="num">$18.99</td></tr>
-    <tr><td><span class="name">White PLA, any brand, 1 kg</span><span class="spec">Bambu PLA Basic White refill $15.99, or ELEGOO / SUNLU ~$13, or Bambu Jade White at Best Buy today $22.99</span></td><td>beam tube (single-wall vase print), spine, socket (~35 g)</td><td><a href="https://www.amazon.com/s?k=white+pla+filament+1kg">Amazon</a> · Bambu store · Best Buy</td><td class="num">$13–23</td></tr>
-    <tr><td><span class="name">One-spool option</span><span class="spec">Print everything in white and skip the silver.</span></td><td>all parts</td><td></td><td class="num">$13–19</td></tr>
+    <tr><td><span class="name">eSUN PLA Basic, Silver, 1 kg</span><span class="spec">Plain silver on a spool. No RFID: pick Generic PLA in Bambu Studio. Or Bambu PLA Basic Silver from Bambu's store, $17.99 with spool, $14.99 refill. <span class="pill ok">in stock</span></span></td><td>arena base, lid, plinth ring, top plate, bottom lid, socket, test part (~750 g)</td><td><a href="https://www.amazon.com/dp/B0CS2ZSZ6F">Amazon B0CS2ZSZ6F</a> · <a href="https://us.store.bambulab.com/products/pla-basic-filament">Bambu store</a></td><td class="num">$12.99</td></tr>
+    <tr><td><span class="name">eSUN PLA Basic, White, 1 kg</span><span class="spec">Any white PLA works. Bambu Jade White with spool and RFID is <a href="https://www.amazon.com/dp/B0CGQYRSNT">$24.83 on Amazon</a>. <span class="pill ok">in stock</span></span></td><td>beam tube (single-wall vase print), spine, test rings (~40 g)</td><td><a href="https://www.amazon.com/dp/B0CS2XHNKL">Amazon B0CS2XHNKL</a></td><td class="num">$11.99</td></tr>
+    <tr><td><span class="name">One-spool option</span><span class="spec">Print everything in white and skip the silver.</span></td><td>all parts</td><td></td><td class="num">$11.99</td></tr>
   </table>
 
   <h2>Free downloads</h2>
@@ -84,9 +78,9 @@
       <h2>Optional</h2>
       <table>
         <tr><th>Item</th><th>Why</th><th class="num">Price</th></tr>
-        <tr><td><a href="https://www.amazon.com/dp/B08HS6X44P">USB-C panel-mount jack, 1 ft</a></td><td>Clean USB-C socket on the plinth's back instead of a cable slot</td><td class="num">~$9</td></tr>
-        <tr><td><a href="https://www.adafruit.com/product/1787">74AHCT125 level shifter</a><span class="spec">Adafruit 1787 <span class="pill ok">price read</span></span></td><td>Only if the first LED flickers</td><td class="num">$1.50</td></tr>
-        <tr><td><a href="https://www.amazon.com/dp/B0GX5X7BH6">Display board 2-pack</a></td><td>A spare board for the next project, ~$5 more than one</td><td class="num">~$20</td></tr>
+        <tr><td><a href="https://www.amazon.com/dp/B08HS6X44P">USB-C panel-mount jack, 1 ft</a></td><td>Clean USB-C socket on the plinth's back instead of a cable slot</td><td class="num">$9.69</td></tr>
+        <tr><td><a href="https://www.amazon.com/dp/B08R6BCSYC">74AHCT125 level shifter, 10-pack</a><span class="spec">DIP-14 chip, needs a breadboard. <a href="https://www.adafruit.com/product/1787">Adafruit 1787</a> ($1.50) is out of stock.</span></td><td>Not recommended: a 1N5819 diode in the 5 V line is the solder-free fix if the first LED flickers</td><td class="num">$7.99</td></tr>
+        <tr><td><a href="https://www.amazon.com/dp/B0CLR7MQ91">Display board 2-pack</a><span class="spec">AITRIP. Listing doesn't say which cables are included. Delivery Nov 8–12.</span></td><td>A spare board for the next project, $7 more than one</td><td class="num">$26.99</td></tr>
       </table>
     </div>
     <div>
@@ -110,9 +104,9 @@
     <tr><td><span class="name">Best Buy</span><span class="spec">1717 Harrison St</span></td><td>Insignia 12 W USB charger (~$13), Bambu PLA Basic ($22.99–24.99)</td><td>In-store pickup; White, Gray and Black usually stocked</td></tr>
     <tr><td><span class="name">Home Depot Colma II</span><span class="spec">2 Colma Blvd</span></td><td>WAGO 221-413 10-pack</td><td>Backup for Lowe's</td></tr>
   </table>
-  <p class="note">The display board isn't stocked in any Bay Area store (Micro Center in Santa Clara carries different WaveShare boards that need other firmware). Order it on Amazon; Prime same-day / next-day covers SF.</p>
+  <p class="note">The display board isn't stocked in any Bay Area store (Micro Center in Santa Clara carries different WaveShare boards that need other firmware). Order it on Amazon. Store stock, hours and prices here are from September 2026.</p>
 
-  <div class="foot"><span>Light the Beam · shopping list</span><span>Verified prices marked; others are September 2026 estimates. Full sourcing notes in docs/bom.md.</span></div>
+  <div class="foot"><span>Light the Beam · shopping list</span><span>"In stock" and prices checked October 30, 2026. Full sourcing notes in docs/bom.md.</span></div>
 </div>
 </body>
 </html>

@@ -51,6 +51,8 @@ EOF
   cat /tmp/validate.log | sed 's/^/       /'
 else skp "OpenSCAD not found at $OPENSCAD"; fi
 
+if [ -x "$OPENSCAD" ]; then run "plinth parts and board do not collide" sh tools/check_fit.sh; fi
+
 echo "== Docs"
 run "PDFs regenerate" sh -c "cd docs && for f in overview:kings-beam-overview assembly:kings-beam-assembly shopping-list:kings-beam-shopping-list; do src=\${f%%:*}; out=\${f##*:}; \"$CHROME\" --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=12000 --print-to-pdf=\"\$PWD/\$out.pdf\" \"file://\$PWD/\$src.html\" >/dev/null 2>&1 && [ -s \$out.pdf ]; done"
 run "guide page numbers match section order" python3 - <<'EOF'

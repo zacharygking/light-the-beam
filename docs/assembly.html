@@ -187,7 +187,7 @@
         <li>Install <b>OpenSCAD</b> if you don't have it (free, openscad.org, drag to Applications).</li>
         <li>In Terminal: <code>cd models && make</code>. Seven STLs appear in <code>models/exports/</code>: the plinth ring, top plate, bottom lid and console test part, plus the tube, spine and socket.</li>
       </ol>
-      <pre>cd ~/dev/personal/prints/sacramento_kings_beam/models
+      <pre>cd ~/3d_printing/sacramento_kings_beam/models
 make            # writes exports/plinth.stl (ring), plinth_top.stl, plinth_lid.stl, plinth_test.stl, beam_tube.stl, beam_spine.stl, beam_socket.stl</pre>
     </div>
   </div>
@@ -263,7 +263,7 @@ export PATH="$HOME/Library/Python/3.9/bin:$PATH"     # use the path pip printed 
         <li>Plug the board <b>H</b> into your Mac with its USB cable. Use the <b>micro-USB</b> port (some boards also have USB-C; either works for flashing).</li>
         <li>In Terminal, go to the firmware folder and flash the <b>demo</b> build first. The first build downloads the ESP32 toolchain (a few hundred MB) and takes a few minutes.</li>
       </ol>
-      <pre>cd ~/dev/personal/prints/sacramento_kings_beam/firmware
+      <pre>cd ~/3d_printing/sacramento_kings_beam/firmware
 pio run -e cyd_demo -t upload</pre>
       <ol class="do" start="3">
         <li>Watch the end of the output for <code>SUCCESS</code>. The board restarts by itself.</li>

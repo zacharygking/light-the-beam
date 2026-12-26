@@ -8,17 +8,19 @@
 // socket glued to the arena floor. The tip is a 30-degree cone ending in a 3 mm opening: vase
 // mode cannot close a dome, and a cone this shallow prints cleanly.
 
-tube_d   = 12;     // outer diameter; the lid hole should be tube_d + 0.4
-tube_h   = 246;    // straight section; the cone tip adds 8 -> 254 total, under the P1S 256 mm Z
-foot_d   = 16;
+tube_d   = 16;     // outer diameter; the lid hole should be tube_d + 0.4
+tube_h   = 240;    // straight section; the cone tip adds 8 -> 248 total, under Bambu Studio's 250 mm limit
+test_h   = 0;      // > 0: a plain ring this tall, to judge diffusion over a few LEDs
+foot_d   = tube_d + 4;
 foot_h   = 3;
 
 $fn = 96;
 
-union() {
+if (test_h > 0) cylinder(d = tube_d, h = test_h);
+else union() {
     cylinder(d = foot_d, h = foot_h);
     translate([0, 0, foot_h - 0.01]) cylinder(d1 = foot_d, d2 = tube_d, h = 2);
     translate([0, 0, foot_h + 2 - 0.02]) cylinder(d = tube_d, h = tube_h - foot_h - 2);
-    // cone tip, 3 mm opening at the top
+    // cone tip, 3 mm opening at the top; steeper than 30 degrees would need the tip longer than 8 mm
     translate([0, 0, tube_h - 0.01]) cylinder(d1 = tube_d, d2 = 3, h = 8);
 }

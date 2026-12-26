@@ -6,7 +6,7 @@
 //
 // Three printed parts, each printable without supports:
 //   ring   the walls and the console, printed standing up (open top and bottom)
-//   plate  the flat top: arena recess on top, wire slot, a rebate so it drops into the ring
+//   plate  the flat top: arena recess on top, wire hole, drops into a rebate in the ring
 //   lid    the bottom lid, with a tongue under the console
 //
 //   openscad -o exports/plinth.stl       -D part=\"ring\"  plinth.scad
@@ -25,27 +25,29 @@ part = "ring";            // "ring" | "plate" | "lid" | "test"
 arena_rot      = 90;      // rotate the measured outline so its flat edge faces the back (+Y)
 arena_clear    = 0.8;     // gap around the arena in the recess (RDP chords + elephant's foot)
 recess_depth   = 1.2;     // how deep the arena sits into the top plate
-// rotate(90) maps (x, y) -> (-y, x): the measured wall opening becomes this point on the back
-wire_exit      = [-arena_wire_exit[1], arena_wire_exit[0]];
+// rotate(90) maps (x, y) -> (-y, x): the measured well centre becomes this point on the plate
+well_c         = [-arena_well_offset[1], arena_well_offset[0]];
+wire_hole_d    = 40;      // under the arena's floor hole; wide so the lever nuts pass through it
 
 // ---- plinth ------------------------------------------------------------------
 margin         = 10;      // plinth outline = arena outline offset by this
-plinth_h       = 56;      // overall height including the top plate
+plinth_h       = 64;      // overall height including the top plate
 wall           = 3;
 top_t          = 4;       // top plate thickness
-rebate_h       = 3;       // the plate drops this far into the ring
+rebate_h       = top_t;   // the plate drops this far into the ring and sits flush
 lid_t          = 2.4;
 lid_clear      = 0.3;
-ring_h         = plinth_h - top_t + rebate_h;   // ring stands this tall; plate top ends at plinth_h
+ring_h         = plinth_h;
 
 // ---- CYD board (ESP32-2432S028R) ----------------------------------------------
 board_w        = 86.5;    // long axis (left-right in the console)
 board_h        = 50.0;    // short axis (up the face)
 board_stack    = 12;      // PCB + display module + connectors, pocket depth
-usb_plug       = 16;      // room left of the board for the micro-USB plug body (cable attached before sliding in)
+usb_plug       = 32;      // room right of the board for the straight micro-USB plug, its bend and the P1 lead
+conn_clear     = 12;      // room below the board's bottom edge for the CN1 plug and its wire bend
 screen_w       = 62;      // window opening (active area is 57 x 43; +2.5 mm each side)
 screen_h       = 47;
-screen_ofs_x   = 7;       // active-area centre vs board centre along the long axis: MEASURE on the real board
+screen_ofs_x   = 3;       // active-area centre vs board centre, away from the USB edge: MEASURE on the real board
 screen_ofs_y   = 0;
 pocket_clear   = 0.4;
 
@@ -77,8 +79,8 @@ module face_frame() {
     translate([0, front_y - console_out, 0]) rotate([-tilt, 0, 0]) children();
 }
 face_len = plinth_h / cos(tilt);
-win_c    = face_len / 2;                          // window centre up the face
-board_cx = usb_plug / 2;                          // board sits right of centre; plug room on the left
+win_c    = conn_clear + board_h / 2;              // window centre up the face
+board_cx = -usb_plug / 2;                         // board sits left of centre; plug room on the right
 
 // Solid wedge on the front: face from (y = front_y - console_out, z = 0) to (y = front_y, z = plinth_h).
 module console_solid() {
@@ -87,8 +89,9 @@ module console_solid() {
 }
 
 module window_cut() {
-    face_frame() translate([board_cx + screen_ofs_x - screen_w / 2, -30, win_c - screen_h / 2 + screen_ofs_y])
-        cube([screen_w, 30 + 2.2, screen_h]);
+    // mounted USB-right, so the display offset points left and the firmware rotates the UI 180 degrees
+    face_frame() translate([board_cx - screen_ofs_x - screen_w / 2, -30, win_c - screen_h / 2 + screen_ofs_y])
+        cube([screen_w, 30 + 2.2 + 1, screen_h]);   // runs 1 mm into the pocket: a shared plane would leave a zero-thickness skin
 }
 
 module pocket_cut() {
@@ -135,6 +138,8 @@ module ring() {
         translate([0, 0, ring_h - rebate_h]) outline_solid(margin - wall / 2, rebate_h + eps);
         // lid rebate at the bottom
         translate([0, 0, -eps]) outline_solid(margin - wall / 2, lid_t + eps);
+        // and for the lid's tongue under the console
+        translate([-(console_w - 2 * wall) / 2, front_y - console_out + 3 - lid_clear, -eps]) cube([console_w - 2 * wall, console_out + console_in - 4 + 2 * lid_clear, lid_t + eps]);
         window_cut();
         pocket_cut();
         console_hollow();
@@ -145,17 +150,11 @@ module ring() {
 
 module plate() {
     difference() {
-        union() {
-            outline_solid(margin, top_t);                             // 0 .. top_t (printed flat)
-            translate([0, 0, -rebate_h]) outline_solid(margin - wall / 2 - lid_clear, rebate_h + eps);   // drops into the ring
-        }
+        outline_solid(margin - wall / 2 - lid_clear, top_t);          // 0 .. top_t (printed flat)
         // arena locating recess on top
         translate([0, 0, top_t - recess_depth]) outline_solid(arena_clear, recess_depth + eps);
-        // wire slot under the arena's wall opening, straddling the recess edge
-        translate([wire_exit[0], wire_exit[1] + 1, -rebate_h - eps])
-            hull() { for (dx = [-9, 9]) translate([dx, 0, 0]) cylinder(d = 6, h = rebate_h + top_t + 1); }
-        // console top is part of the ring; notch the plate so it clears the console's back block
-        translate([-console_w / 2 - eps, front_y - console_out - 1, -rebate_h - eps]) cube([console_w + 2 * eps, console_out + 1 + wall, rebate_h + eps]);
+        // wire hole under the socket: the beam's wires drop straight down into the plinth
+        translate([well_c[0], well_c[1], -eps]) cylinder(d = wire_hole_d, h = top_t + 1);
     }
 }
 
@@ -163,18 +162,26 @@ module lid() {
     difference() {
         union() {
             translate([0, 0, 0]) outline_solid(margin - wall / 2 - lid_clear, lid_t);
-            // friction ring
+            // friction ring, open at the back for the cable
             translate([0, 0, lid_t - eps]) difference() {
                 outline_solid(margin - wall - lid_clear, 3);
                 outline_solid(margin - wall - lid_clear - 1.6, 3 + 2 * eps);
+                translate([-cable_slot_w / 2 - 1, 0, -eps]) cube([cable_slot_w + 2, 200, 3 + 2 * eps]);
             }
-            // tongue under the console: carries the board's bottom edge; starts behind the front lip
+            // tongue under the console; starts behind the front lip
             translate([-(console_w - 2 * wall) / 2 + 0.5, front_y - console_out + 3, 0]) cube([console_w - 2 * wall - 1, console_out + console_in - 4, lid_t]);
+            // two posts carry the board's bottom corners, clear of the connectors between them
+            for (sx = [-1, 1]) intersection() {
+                face_frame() translate([board_cx + sx * (board_w / 2 - 3) - 2.5, 3.2, -30]) cube([5, 4.5, 30 + conn_clear - 0.3]);
+                translate([-200, -200, 0]) cube([400, 400, 40]);
+            }
         }
+        // the CN1 plug and its wire come down between the posts
+        translate([board_cx - 30, front_y - console_out + 2, -eps]) cube([60, 16, lid_t + 1]);
         // finger hole at the back
         translate([0, 40, -eps]) cylinder(d = 14, h = lid_t + 1);
         // notch for the USB cable coming down out of the console
-        translate([-pocket_w / 2 - 2, front_y - console_out + 2, -eps]) cube([usb_plug + 2, 14, lid_t + 1]);
+        translate([pocket_w / 2 - usb_plug, front_y - console_out + 2, -eps]) cube([usb_plug + 2, 14, lid_t + 1]);
     }
 }
 
