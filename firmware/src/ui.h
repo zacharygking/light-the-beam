@@ -1,4 +1,4 @@
-// LVGL scoreboard UI for the 320x240 CYD screen.
+// LVGL scoreboard UI for the 320x240 screen.
 #pragma once
 #include <time.h>
 #include "game_state.h"

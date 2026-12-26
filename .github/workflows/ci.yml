@@ -26,10 +26,10 @@ jobs:
         run: pio test -e native
         working-directory: firmware
       - name: Build firmware
-        run: pio run -e cyd -e cyd_demo
+        run: pio run -e beam -e beam_demo
         working-directory: firmware
       - name: Report size
-        run: pio run -e cyd -t size 2>/dev/null | grep -E "RAM:|Flash:" || true
+        run: pio run -e beam -t size 2>/dev/null | grep -E "RAM:|Flash:" || true
         working-directory: firmware
 
   tools:

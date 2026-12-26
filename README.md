@@ -27,8 +27,8 @@ The arena base is [Dave Lack's free Printables model](https://www.printables.com
 
 - **Plinth** ([`models/plinth.scad`](models/plinth.scad)): a 64 mm stand that follows the arena's measured footprint, with a console on the front whose face leans back 20° so the screen points at you at a desk. Three parts: a wall ring with the console (tree supports inside it), a flat top plate whose recess is cut to the footprint (so the arena only fits one way) with a hole for the beam's wires, and a bottom lid. The board slides up into the console with its USB plug attached; the lid closes the pocket.
 - **Beam** ([`models/beam_tube.scad`](models/beam_tube.scad), [`models/strip_holder.scad`](models/strip_holder.scad)): a 16 mm wide, 248 mm tall tube printed in vase mode from white PLA, with the WS2812B strip on a printed spine inside and a socket glued in the arena's well.
-- **Board**: ESP32-2432S028R, the "Cheap Yellow Display". Three lever-nut connections to the strip: 5 V, ground, data on GPIO 22.
-- **Firmware** ([`firmware/`](firmware/)): PlatformIO, Arduino framework. LVGL 9 UI with Barlow Condensed fonts and all 30 team logos baked in, FastLED for the beam, WiFiManager for the captive portal, ArduinoJson with a filter for the 21 KB ESPN response. A `cyd_demo` build cycles the three screens without WiFi.
+- **Board**: Freenove FNK0104B, an ESP32-S3 with 16 MB of storage and a 2.8" touch screen. One lead from its UART plug and three lever nuts run the strip: 5 V, ground, data on GPIO 44.
+- **Firmware** ([`firmware/`](firmware/)): PlatformIO, Arduino framework. LVGL 9 UI with Barlow Condensed fonts and all 30 team logos baked in, FastLED for the beam, WiFiManager for the captive portal, ArduinoJson with a filter for the 21 KB ESPN response. A `beam_demo` build cycles the three screens without WiFi.
 
 ![Cutaway of the plinth: the display board leaning back in the console, lever nuts inside](docs/render/cutaway.png)
 
@@ -41,9 +41,9 @@ The arena base is [Dave Lack's free Printables model](https://www.printables.com
 | [**Shopping list** (PDF)](docs/kings-beam-shopping-list.pdf) · [HTML](docs/shopping-list.html) | What to buy, what you may already own, filament by the gram, free downloads. |
 | [**Bill of materials**](docs/bom.md) | Sourcing notes, alternatives, prices with tax, wiring table. |
 
-Parts you probably need to buy come to about **$48 with tax**, or about $66 if you also need a charger and a USB-C adapter. Filament is separate.
+Parts you probably need to buy come to about **$52 with tax**, or about $70 if you also need a charger and a USB-C adapter. Filament is separate.
 
-> The build guide and overview still describe the previous design (12 mm tube, 56 mm plinth, different wiring, no supports). Until they are rewritten, follow [docs/build-plan.md](docs/build-plan.md).
+> The build guide and overview still describe the previous design (another display board and its wiring, 12 mm tube, 56 mm plinth, no supports). Until they are rewritten, follow [docs/build-plan.md](docs/build-plan.md).
 
 ## Building it yourself
 
@@ -51,8 +51,8 @@ Parts you probably need to buy come to about **$48 with tax**, or about $66 if y
 # Firmware (PlatformIO; `pip3 install --user platformio` if you don't have it)
 cd firmware
 pio test -e native                 # parser tests against captured ESPN responses
-pio run -e cyd_demo -t upload      # demo build first: cycles NEXT → LIVE → FINAL, no WiFi
-pio run -e cyd -t upload           # the real thing
+pio run -e beam_demo -t upload     # demo build first: cycles NEXT → LIVE → FINAL, no WiFi
+pio run -e beam -t upload          # the real thing
 pio device monitor -b 115200
 
 # Models (OpenSCAD 2021.01 or newer)

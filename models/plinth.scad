@@ -1,7 +1,7 @@
 // Plinth for the Golden 1 Center "Light the Beam" model.
 //
 // A low stand that follows the arena's footprint (offset outward by `margin`), with a sloped
-// console on the front that holds the ESP32-2432S028R display board. The console face leans
+// console on the front that holds the Freenove FNK0104B display board. The console face leans
 // back 20° so the screen points up at someone at a desk, and nothing above blocks the view.
 //
 // Three printed parts. The ring needs tree supports inside the console; the plate and lid need none:
@@ -39,15 +39,16 @@ lid_t          = 2.4;
 lid_clear      = 0.3;
 ring_h         = plinth_h;
 
-// ---- CYD board (ESP32-2432S028R) ----------------------------------------------
-board_w        = 86.5;    // long axis (left-right in the console)
+// ---- display board (Freenove FNK0104B) -----------------------------------------
+// Real sizes from the board maker's drawing (lcdwiki.com, ES3C28P Size V1.0): 86.0 x 50.0 x 10.6 mm.
+board_w        = 86.5;    // long axis (left-right in the console), 0.5 mm slack
 board_h        = 50.0;    // short axis (up the face)
-board_stack    = 12;      // PCB + display module + connectors, pocket depth
-usb_plug       = 32;      // room right of the board for the straight micro-USB plug, its bend and the P1 lead
-conn_clear     = 12;      // room below the board's bottom edge for the CN1 plug and its wire bend
-screen_w       = 62;      // window opening (active area is 57 x 43; +2.5 mm each side)
+board_stack    = 12;      // pocket depth: glass + display + PCB + connectors is 10.6
+usb_plug       = 32;      // room right of the board for the straight USB-C plug and its bend
+conn_clear     = 12;      // room below the board's bottom edge for the UART plug and its wire bend
+screen_w       = 62;      // window opening (active area is 57.6 x 43.2; about 2 mm each side)
 screen_h       = 47;
-screen_ofs_x   = 3;       // active-area centre vs board centre, away from the USB edge: MEASURE on the real board
+screen_ofs_x   = 3;       // active-area centre vs board centre, away from the USB edge: 3.08 on the drawing
 screen_ofs_y   = 0;
 pocket_clear   = 0.4;
 
@@ -89,7 +90,7 @@ module console_solid() {
 }
 
 module window_cut() {
-    // mounted USB-right, so the display offset points left and the firmware rotates the UI 180 degrees
+    // mounted USB-right, so the display offset points left
     face_frame() translate([board_cx - screen_ofs_x - screen_w / 2, -30, win_c - screen_h / 2 + screen_ofs_y])
         cube([screen_w, 30 + 2.2 + 1, screen_h]);   // runs 1 mm into the pocket: a shared plane would leave a zero-thickness skin
 }
@@ -176,7 +177,7 @@ module lid() {
                 translate([-200, -200, 0]) cube([400, 400, 40]);
             }
         }
-        // the CN1 plug and its wire come down between the posts
+        // the UART plug and its wires come down between the posts
         translate([board_cx - 30, front_y - console_out + 2, -eps]) cube([60, 16, lid_t + 1]);
         // finger hole at the back
         translate([0, 40, -eps]) cylinder(d = 14, h = lid_t + 1);

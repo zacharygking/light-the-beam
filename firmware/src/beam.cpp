@@ -15,6 +15,8 @@ static const CRGB PURPLE_BRIGHT(0x9B, 0x5F, 0xD6);
 static const CRGB LAVENDER(0xC9, 0xA2, 0xF0);
 
 void beam_init() {
+  pinMode(BOARD_LED_PIN, OUTPUT);
+  digitalWrite(BOARD_LED_PIN, LOW);   // a floating data line can light the board's own LED
   FastLED.addLeds<WS2812B, BEAM_PIN, GRB>(leds, BEAM_NUM_LEDS);
   FastLED.setBrightness(levels[levelIdx]);
   FastLED.setMaxPowerInVoltsAndMilliamps(5, BEAM_MAX_MA);

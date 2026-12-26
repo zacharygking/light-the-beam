@@ -1,5 +1,5 @@
-// Resistive touch on the CYD (XPT2046 on its own SPI bus). We only need gestures, not
-// coordinates: a tap and a long press.
+// Capacitive touch (FT6336U over I2C). We only need gestures, not coordinates: a tap and a
+// long press.
 #pragma once
 #include <functional>
 

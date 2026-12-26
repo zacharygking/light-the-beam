@@ -19,7 +19,7 @@
 #include "touch.h"
 
 // LVGL's software renderer runs on the Arduino loop task; the default 8 KB stack is the usual
-// overflow on CYD + LVGL 9 builds. (HTTPS runs on its own task: kings_api.cpp.)
+// overflow on LVGL 9 builds. (HTTPS runs on its own task: kings_api.cpp.)
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 
 #ifndef DEMO_MODE

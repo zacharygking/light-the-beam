@@ -26,14 +26,14 @@ else skp "measure_arena (no models/printables/base_220.stl)"; fi
 echo "== Firmware"
 run "native parser tests" sh -c 'cd firmware && pio test -e native'
 if [ $QUICK = 1 ]; then skp "ESP32 builds (--quick)"; else
-  run "build cyd" sh -c 'cd firmware && pio run -e cyd'
-  run "build cyd_demo" sh -c 'cd firmware && pio run -e cyd_demo'
+  run "build beam" sh -c 'cd firmware && pio run -e beam'
+  run "build beam_demo" sh -c 'cd firmware && pio run -e beam_demo'
   sz=$(grep -E "^(RAM|Flash):" /tmp/validate.log | tr -s ' ' | tr '\n' ' '); [ -n "$sz" ] && echo "       $sz"
 fi
 
 echo "== Models"
 if [ $QUICK = 1 ]; then skp "OpenSCAD exports (--quick)"; elif [ -x "$OPENSCAD" ]; then
-  run "export all parts" sh -c "cd models && make -B OPENSCAD='$OPENSCAD'"
+  run "export all parts" sh -c "cd models && make -B -j4 OPENSCAD='$OPENSCAD'"
   run "parts sanity (size, height <= 256 mm, footprint <= 256 mm)" python3 - <<'EOF'
 import sys, glob
 sys.path.insert(0, "tools")
