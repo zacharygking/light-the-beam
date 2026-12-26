@@ -78,6 +78,7 @@ Print the console test part (`plinth_test.stl`, about 2 hours with tree supports
 ## Notes from building it
 
 - **ESPN's edge returns 403 to browser-looking user agents from non-browser clients.** The stock `ESP32HTTPClient` and `python-urllib` user agents pass. The firmware never spoofs a browser.
+- **ESPN's team endpoint only knows the next game.** It drops a game at tipoff, so the firmware remembers the game beforehand and follows it by ID on ESPN's core API, where the status and each score are a few hundred bytes. Those replies are cached separately, so a "Final" can arrive with an old score; the firmware waits for ESPN's winner flag before lighting the beam.
 - ESPN's document nests 14 levels deep; ArduinoJson's default limit is 10. With a filter, ArduinoJson also reports success on non-JSON input, so the parser checks for the team object explicitly.
 - The team endpoint omits opponent colours for upcoming games, so team colours ship with the logos.
 - Fonts are converted from TTF to LVGL's bitmap format with a 150-line Python script, which keeps Node out of the toolchain.
@@ -85,7 +86,7 @@ Print the console test part (`plinth_test.stl`, about 2 hours with tree supports
 
 ## Status
 
-Firmware builds and the parser is tested against real responses, but nothing has run on hardware yet. The three things most likely to need a tweak on first flash are display rotation, the touch pressure threshold, and the first LED's data level. **Known bug:** live games and wins do not show yet, because the ESPN feed it polls drops a game once it starts. The fix is first in the [build plan](docs/build-plan.md).
+Firmware builds and the parser is tested against real responses, but nothing has run on hardware yet. The three things most likely to need a tweak on first flash are display rotation, the touch pressure threshold, and the first LED's data level. Following a live game was tested by replaying a real one recorded from ESPN. Remaining firmware work is in the [build plan](docs/build-plan.md).
 
 ## Live win probability (v2, on the bench)
 

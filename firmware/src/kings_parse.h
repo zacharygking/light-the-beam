@@ -1,6 +1,7 @@
-// Parse ESPN's team endpoint (GET .../teams/sac) into a GameState.
+// Parse ESPN's replies into a GameState: the team feed (GET .../teams/sac), which names the next
+// game, and the core API's small status and score objects, which follow that game once it starts.
 //
-// The response is ~20-25 KB, mostly logo URLs. We hand ArduinoJson a filter document so only
+// The team feed is ~20-25 KB, mostly logo URLs. We hand ArduinoJson a filter document so only
 // the dozen fields we need are kept, which keeps the parsed document under ~1 KB (the body
 // itself is buffered by HTTPClient::getString in kings_api.cpp).
 #pragma once
@@ -49,6 +50,7 @@ inline JsonDocument makeFilter() {
   st["type"]["completed"] = true;
   st["type"]["shortDetail"] = true;
   JsonObject c = comp["competitors"][0].to<JsonObject>();
+  c["id"] = true;
   c["homeAway"] = true;
   c["score"] = true;             // string in the team endpoint; object elsewhere
   c["winner"] = true;
@@ -57,7 +59,13 @@ inline JsonDocument makeFilter() {
   return f;
 }
 
+inline void copyId(char* dst, size_t n, JsonVariantConst id) {   // ids are strings; accept numbers too
+  if (id.is<const char*>()) copyStr(dst, n, id.as<const char*>());
+  else if (id.is<long long>()) snprintf(dst, n, "%lld", id.as<long long>());
+}
+
 inline void fillSide(TeamSide& side, JsonObjectConst c) {
+  copyId(side.id, sizeof side.id, c["id"]);
   copyStr(side.abbr, sizeof side.abbr, c["team"]["abbreviation"] | "");
   copyStr(side.name, sizeof side.name, c["team"]["shortDisplayName"] | "");
   side.home = strcmp(c["homeAway"] | "", "home") == 0;
@@ -70,6 +78,40 @@ inline void fillSide(TeamSide& side, JsonObjectConst c) {
     side.score = v.isNull() ? -1 : (int)v.as<double>();
   }
   else side.score = sc.as<int>();
+}
+
+// The status object has the same shape in the team feed and in the core API.
+inline void applyStatus(GameState& out, JsonObjectConst st) {
+  copyStr(out.detail, sizeof out.detail, st["type"]["shortDetail"] | "");
+  copyStr(out.clock, sizeof out.clock, st["displayClock"] | "");
+  out.period = st["period"] | 0;
+  out.completed = st["type"]["completed"] | false;
+
+  // ESPN marks postponed/cancelled games as state "post" with completed=false and no scores.
+  const char* state = st["type"]["state"] | "pre";
+  if (strcmp(state, "in") == 0) out.status = GameStatus::Live;
+  else if (strcmp(state, "post") == 0) out.status = out.completed ? GameStatus::Post : GameStatus::Postponed;
+  else out.status = GameStatus::Pre;
+}
+
+// Core API: .../competitions/{id}/status
+template <typename Input>
+bool parseCoreStatus(Input& input, GameState& out) {
+  JsonDocument doc;
+  if (deserializeJson(doc, input) || !doc["type"]["state"].is<const char*>()) return false;
+  applyStatus(out, doc.as<JsonObjectConst>());
+  return true;
+}
+
+// Core API: .../competitors/{id}/score. `flagged` is set when ESPN says who won (final scores only).
+template <typename Input>
+bool parseCoreScore(Input& input, TeamSide& side, bool& flagged) {
+  JsonDocument doc;
+  if (deserializeJson(doc, input) || !doc["value"].is<double>()) return false;
+  side.score = (int)doc["value"].as<double>();
+  flagged = doc["winner"].is<bool>();
+  side.winner = doc["winner"] | false;
+  return true;
 }
 
 // Input may be anything ArduinoJson accepts: Stream&, const char*, std::string, std::istream.
@@ -96,21 +138,11 @@ bool parseGameState(Input& input, GameState& out, const char* ourAbbr) {
   JsonObjectConst comp = ev["competitions"][0];
   JsonObjectConst st = comp["status"];
 
-  if (ev["id"].is<const char*>()) copyStr(out.eventId, sizeof out.eventId, ev["id"].as<const char*>());
-  else if (ev["id"].is<long long>()) snprintf(out.eventId, sizeof out.eventId, "%lld", ev["id"].as<long long>());
+  copyId(out.eventId, sizeof out.eventId, ev["id"]);
   copyStr(out.dateUtc, sizeof out.dateUtc, ev["date"] | "");
   out.tipoffEpoch = parseIsoUtc(out.dateUtc);
   copyStr(out.shortName, sizeof out.shortName, ev["shortName"] | "");
-  copyStr(out.detail, sizeof out.detail, st["type"]["shortDetail"] | "");
-  copyStr(out.clock, sizeof out.clock, st["displayClock"] | "");
-  out.period = st["period"] | 0;
-  out.completed = st["type"]["completed"] | false;
-
-  // ESPN marks postponed/cancelled games as state "post" with completed=false and no scores.
-  const char* state = st["type"]["state"] | "pre";
-  if (strcmp(state, "in") == 0) out.status = GameStatus::Live;
-  else if (strcmp(state, "post") == 0) out.status = out.completed ? GameStatus::Post : GameStatus::Postponed;
-  else out.status = GameStatus::Pre;
+  applyStatus(out, st);
 
   bool haveUs = false, haveThem = false;
   for (JsonObjectConst c : comp["competitors"].as<JsonArrayConst>()) {

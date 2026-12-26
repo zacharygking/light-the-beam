@@ -5,6 +5,8 @@
 #define TEAM_ABBR        "SAC"
 #define TEAM_SLUG        "sac"          // ESPN team slug in the URL
 #define ESPN_URL         "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/" TEAM_SLUG
+// The team feed drops a game at tipoff, so a game in progress is followed by ID here (game_tracker.h).
+#define CORE_URL         "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba"
 // ESPN's edge (Akamai) returns 403 to browser-looking user agents from non-browser clients.
 // The stock ESP32 HTTPClient UA passes, so we send that and never spoof a browser.
 #define ESPN_USER_AGENT  "ESP32HTTPClient"
@@ -12,6 +14,7 @@
 // ---- Time --------------------------------------------------------------------
 #define TZ_POSIX         "PST8PDT,M3.2.0,M11.1.0"   // America/Los_Angeles
 #define NTP_SERVER       "pool.ntp.org"
+#define CLOCK_WAIT_MS    20000                  // hold the first poll this long for the clock to be set
 
 // ---- Poll cadence (ms) -------------------------------------------------------
 #define POLL_PRE_MS          (10UL * 60UL * 1000UL)  // next game far away

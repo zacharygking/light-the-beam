@@ -11,6 +11,7 @@
 #include "game_state.h"
 #include "beam_policy.h"
 #include "kings_api.h"
+#include "game_tracker.h"
 #include "ui.h"
 #include "winprob_train.h"
 #include "beam.h"
@@ -26,6 +27,9 @@ static WiFiManager wm;
 static bool portalActive = false;
 static uint32_t noWifiSince = 0;              // millis() of the first consecutive NoWifi result
 static const uint32_t PORTAL_TIMEOUT_S = 180;  // portal closes itself after this
+static uint32_t wifiUpAt = 0;                 // millis() when WiFi last came up
+static GameState tracked;                     // the next or current game; saved to flash (game_tracker.h)
+static int winnerWaits = 0;                   // polls in a row that were final without a winner
 static const uint32_t REOPEN_PORTAL_MS = 10UL * 60UL * 1000UL;   // no WiFi this long → offer setup again
 #endif
 
@@ -64,15 +68,28 @@ static void applyGame(const GameState& gs) {
 
 static void poll() {
 #ifndef DEMO_MODE
+  int64_t now = nowEpoch();
+  if (!now && millis() - wifiUpAt < CLOCK_WAIT_MS) {   // the time decides which game to ask about
+    nextPollAt = millis() + 500;
+    return;
+  }
   GameState gs;
   int code = 0;
   if (!haveGame) { ui_show_boot("FETCHING SCHEDULE"); ui_flush(); }
-  kings::FetchResult r = kings::fetch(gs, &code);
-  log_i("fetch: %s (http %d) heap %u", kings::fetchResultName(r), code, ESP.getFreeHeap());
+  bool following = kings::shouldFollow(tracked, now, BEAM_HOLD_HOURS);
+  kings::FetchResult r = following ? kings::fetchTracked(tracked, gs, winnerWaits, &code) : kings::fetchNext(gs, &code);
+  log_i("fetch %s: %s (http %d) heap %u", following ? tracked.eventId : "next", kings::fetchResultName(r), code, ESP.getFreeHeap());
+  winnerWaits = r == kings::FetchResult::Pending ? winnerWaits + 1 : 0;
   if (r == kings::FetchResult::Ok) {
     offline = false;
     noWifiSince = 0;
+    if (following) tracked = gs;   // in RAM only: flash keeps the pre-game copy
+    else if (kings::rememberGame(tracked, gs, now)) prefs.putBytes("track", &tracked, sizeof tracked);
     applyGame(gs);
+  } else if (r == kings::FetchResult::Pending) {
+    offline = false;
+    noWifiSince = 0;
+    nextPollAt = millis() + POLL_LIVE_MS;
   } else {
     offline = true;
     if (r == kings::FetchResult::NoWifi) { if (!noWifiSince) noWifiSince = millis(); }
@@ -148,6 +165,7 @@ static void demoTick() {
 static void onWifiUp(const char* how) {
   portalActive = false;
   noWifiSince = 0;
+  wifiUpAt = millis();
   log_i("WiFi connected (%s): %s", how, WiFi.localIP().toString().c_str());
   configTzTime(TZ_POSIX, NTP_SERVER);
   ui_show_boot("CONNECTED");
@@ -194,6 +212,10 @@ void setup() {
 
   prefs.begin("kingsbeam", false);
   prefs.getString("celeb", celebratedEvent, sizeof celebratedEvent);
+#ifndef DEMO_MODE
+  // The size check drops a copy saved by firmware with a different GameState.
+  if (prefs.getBytesLength("track") == sizeof tracked) prefs.getBytes("track", &tracked, sizeof tracked);
+#endif
 
   ui_init();
   ui_show_boot("STARTING");
@@ -258,6 +280,7 @@ void loop() {
   if (!timeSynced && nowEpoch()) {
     timeSynced = true;
     log_i("time synced");
+    nextPollAt = millis();   // a poll made without the clock could not follow a live game
     if (haveGame) ui_show_game(game, beam_is_lit());
   }
   if ((int32_t)(millis() - nextPollAt) >= 0) {

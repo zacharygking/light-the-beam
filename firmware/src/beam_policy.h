@@ -40,7 +40,8 @@ inline BeamDecision beamPolicy(BeamMode cur, const GameState& prev, const GameSt
       }
       break;
     case GameStatus::Pre:
-      if (newEvent && (beamModeLit(cur) || cur == BeamMode::Pulse)) d.mode = BeamMode::Off;
+      // The next game replacing a win must not cut the celebration short: main.cpp's hold timer ends it.
+      if (newEvent && (cur == BeamMode::Pulse || (beamModeLit(cur) && !prev.weWon()))) d.mode = BeamMode::Off;
       break;
     default:   // None, Postponed
       if (cur == BeamMode::Pulse) d.mode = BeamMode::Off;

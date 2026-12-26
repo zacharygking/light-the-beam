@@ -63,7 +63,7 @@ Grams are from slicing every part on 2026-12-25; see the table in [build-plan.md
 | Part | Exact item | Price | Where |
 |---|---|---|---|
 | Silver PLA, 1 kg | eSUN PLA Basic Silver on a spool. No RFID: use Generic PLA in Bambu Studio | $12.99 (October) | [Amazon B0CS2ZSZ6F](https://www.amazon.com/dp/B0CS2ZSZ6F) |
-| same, Bambu | Bambu PLA Basic. The $14.99 price is the **refill**, a bare coil: without an AMS or a reusable spool it won't fit the external holder, so choose "Filament with spool". Free shipping starts at $59 | from $14.99 | [Bambu US store](https://us.store.bambulab.com/products/pla-basic-filament) |
+| same, Bambu | Bambu PLA Basic, $17.99 on a spool or $14.99 as a refill. **Silver and purple were listed only as refills** on 2026-12-25: a refill is a bare coil, so add a Bambu Reusable Spool ($7.99) to use it on the rear holder. White, black and gray come on a spool. Holiday deal: 10% off 2 rolls, 15% off 4, 25% off 6, 35% off 10. Free shipping starts at $59 | $14.99–17.99 | [Bambu US store](https://us.store.bambulab.com/products/pla-basic-filament) |
 | White PLA, 1 kg, only if you have none | eSUN PLA Basic White on a spool | $11.99 (October) | [Amazon B0CS2XHNKL](https://www.amazon.com/dp/B0CS2XHNKL) |
 
 Any white PLA works for the beam. Matte white may let light through differently from regular white, so

@@ -6,6 +6,7 @@
 enum class GameStatus : uint8_t { None = 0, Pre, Live, Post, Postponed };
 
 struct TeamSide {
+  char id[6]     = "";     // ESPN team id, "23"
   char abbr[5]   = "";     // "SAC"
   char name[24]  = "";     // "Kings"
   int  score     = -1;     // -1 until the game starts

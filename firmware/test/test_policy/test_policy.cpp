@@ -47,8 +47,13 @@ void test_stale_win_not_celebrated() {
   d = beamPolicy(BeamMode::Off, GameState{}, st(GameStatus::Post, "g9", true, old), "", 0, HOLD);
   TEST_ASSERT_TRUE(d.celebrate);
 }
-void test_new_pre_event_turns_off() {
+void test_next_game_does_not_end_a_celebration() {
   BeamDecision d = beamPolicy(BeamMode::Hold, st(GameStatus::Post, "g1", true), st(GameStatus::Pre, "g2"), "g1", NOW, HOLD);
+  TEST_ASSERT_EQUAL(BeamMode::Hold, d.mode); TEST_ASSERT_FALSE(d.celebrate);
+}
+void test_new_pre_event_turns_off() {
+  // lit by hand after a loss, or still pulsing from a live game
+  BeamDecision d = beamPolicy(BeamMode::Hold, st(GameStatus::Post, "g1", false), st(GameStatus::Pre, "g2"), "", NOW, HOLD);
   TEST_ASSERT_EQUAL(BeamMode::Off, d.mode);
   d = beamPolicy(BeamMode::Pulse, st(GameStatus::Live, "g1"), st(GameStatus::Pre, "g2"), "", NOW, HOLD);
   TEST_ASSERT_EQUAL(BeamMode::Off, d.mode);
@@ -94,6 +99,7 @@ int main() {
   RUN_TEST(test_tapped_off_stays_off_on_repoll);
   RUN_TEST(test_no_encore_after_reboot);
   RUN_TEST(test_stale_win_not_celebrated);
+  RUN_TEST(test_next_game_does_not_end_a_celebration);
   RUN_TEST(test_new_pre_event_turns_off);
   RUN_TEST(test_same_pre_event_keeps_manual_light);
   RUN_TEST(test_loss_from_pulse_off);

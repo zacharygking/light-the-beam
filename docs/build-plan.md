@@ -11,24 +11,19 @@ Status on 2026-12-25. Nothing is bought yet. Each gate must pass before moving o
 | Plinth parts, board, plug and CN1 lead collide? | Done: `tools/check_fit.sh`, 10 of 10 clear with estimated sizes |
 | Tube fits the slicer's 250 mm limit | Done: 248 mm |
 | Filament enough | Done: 773 g for the arena and plinth, 16 g white for the beam, sliced (section 5). The two spools on hand cover it |
-| Firmware fixes (section 2) | **Not started** |
+| Firmware fixes (section 2) | **Started**: 1 and 2 done, 3 to 9 left |
 | Build guide and overview rewritten for this design | **Not started** |
 | Slice every part in Bambu Studio | Done 2026-12-25 with 02.09.02.65, P1S 0.4, Generic PLA. Three parts need supports: console test, plinth ring, arena base |
 
 ## 2. Firmware fixes, no hardware needed
 
-1. **Live games and wins never show.** The team feed drops a game once it starts. Confirmed on
-   2026-12-25: with DEN @ GS in the third quarter, `/teams/gs` already listed the next game, and so
-   did the feeds of teams whose games had just ended. Keep `/teams/sac` for the next game, save its
-   event ID in flash before tipoff, then follow that game until it is final. Two ways to follow it:
-   - `/scoreboard`, streamed through the event filter: 114 KB with five games, more on busy nights.
-   - ESPN's core API, `sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/ID/competitions/ID`
-     plus `/status` (339 bytes) and `/competitors/23/score` (230 bytes; 23 is Sacramento). Much
-     smaller, so try it first.
-   **Also fix `beamPolicy`:** a new upcoming game turns a lit beam off. The team feed is already on
-   the next game when a win goes final, so the celebration would end at the next poll. Hold it for
-   `BEAM_HOLD_HOURS`, and change `test_new_pre_event_turns_off`, which expects the wrong behavior.
-2. Replace the fixtures that hid this with real scoreboard captures.
+1. ~~Live games and wins never show~~ **Fixed 2026-12-25.** ESPN's team feed drops a game at tipoff, so
+   the board now remembers the next game and follows it by ID on ESPN's core API, from 15 minutes
+   before tipoff until 16 hours after (`firmware/src/game_tracker.h`). It waits for ESPN's winner flag
+   before calling a win, and the next game no longer ends a celebration early. Known limit: a board
+   first switched on, or first set up, during a game shows the next game instead of that one.
+2. ~~Replace the fixtures that hid this~~ **Done 2026-12-25.** `test/test_follow` replays the end of
+   DEN @ GS, recorded from ESPN the way the board polls it, and simulates a full night and the next game.
 3. Move fetching to a task on core 0 so screen and beam don't stall during polls.
 4. Add a 60 s watchdog, a FastLED wait timeout and a 15 s TLS handshake timeout.
 5. Lower the strip cap to 500 mA.
