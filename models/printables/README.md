@@ -5,7 +5,7 @@ Download the 220 mm files from Dave Lack's model (free account needed) and drop 
 https://www.printables.com/model/338758-golden-1-center-light-the-beam
 
 - `G1C-Beam 220mm` **base**
-- `G1C-Beam 220mm` **lid, no hole** (we cut our own 12.4 mm hole for the beam tube in Bambu Studio
+- `G1C-Beam 220mm` **lid, no hole** (we cut our own 16.4 mm hole for the beam tube in Bambu Studio
   with a negative-part cylinder). The stock light-hole lid has a 14 × 34 mm slot for the author's
   light bar, not a round hole, so it is not a substitute.
 

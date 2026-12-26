@@ -25,8 +25,8 @@ The arena base is [Dave Lack's free Printables model](https://www.printables.com
 
 ![Exploded view: beam tube with the strip on its spine, arena lid, arena base with the tube socket, plinth with the display board, bottom lid](docs/render/exploded.png)
 
-- **Plinth** ([`models/plinth.scad`](models/plinth.scad)): a 56 mm stand that follows the arena's measured footprint, with a console on the front whose face leans back 20° so the screen points at you at a desk. Three parts, each printable without supports: a wall ring with the console, a flat top plate whose recess is cut to the footprint (so the arena only fits one way) with a slot under the arena's own wire channel, and a bottom lid. The board slides up into the console with its USB plug attached; the lid closes the pocket.
-- **Beam** ([`models/beam_tube.scad`](models/beam_tube.scad), [`models/strip_holder.scad`](models/strip_holder.scad)): a 250 mm tube printed in vase mode from white PLA, with the WS2812B strip on a printed spine inside and a socket glued in the arena's well.
+- **Plinth** ([`models/plinth.scad`](models/plinth.scad)): a 64 mm stand that follows the arena's measured footprint, with a console on the front whose face leans back 20° so the screen points at you at a desk. Three parts: a wall ring with the console (tree supports inside it), a flat top plate whose recess is cut to the footprint (so the arena only fits one way) with a hole for the beam's wires, and a bottom lid. The board slides up into the console with its USB plug attached; the lid closes the pocket.
+- **Beam** ([`models/beam_tube.scad`](models/beam_tube.scad), [`models/strip_holder.scad`](models/strip_holder.scad)): a 16 mm wide, 248 mm tall tube printed in vase mode from white PLA, with the WS2812B strip on a printed spine inside and a socket glued in the arena's well.
 - **Board**: ESP32-2432S028R, the "Cheap Yellow Display". Three lever-nut connections to the strip: 5 V, ground, data on GPIO 22.
 - **Firmware** ([`firmware/`](firmware/)): PlatformIO, Arduino framework. LVGL 9 UI with Barlow Condensed fonts and all 30 team logos baked in, FastLED for the beam, WiFiManager for the captive portal, ArduinoJson with a filter for the 21 KB ESPN response. A `cyd_demo` build cycles the three screens without WiFi.
 
@@ -38,10 +38,12 @@ The arena base is [Dave Lack's free Printables model](https://www.printables.com
 |---|---|
 | [**Build guide** (PDF)](docs/kings-beam-assembly.pdf) | 15 pages, 22 steps with diagrams: print, flash, beam, arena and plinth, WiFi setup, troubleshooting. |
 | [**Overview** (PDF)](docs/kings-beam-overview.pdf) | What it is and how it works, in five pages. |
-| [**Shopping list** (PDF)](docs/kings-beam-shopping-list.pdf) · [HTML](docs/shopping-list.html) | Hardware and filament from one Amazon order, free downloads, local pickup in San Francisco. |
+| [**Shopping list** (PDF)](docs/kings-beam-shopping-list.pdf) · [HTML](docs/shopping-list.html) | What to buy, what you may already own, filament by the gram, free downloads. |
 | [**Bill of materials**](docs/bom.md) | Sourcing notes, alternatives, prices with tax, wiring table. |
 
-Hardware is about **$41 with tax**, everything bought new; filament is separate.
+Parts you probably need to buy come to about **$48 with tax**, or about $66 if you also need a charger and a USB-C adapter. Filament is separate.
+
+> The build guide and overview still describe the previous design (12 mm tube, 56 mm plinth, different wiring, no supports). Until they are rewritten, follow [docs/build-plan.md](docs/build-plan.md).
 
 ## Building it yourself
 
@@ -61,7 +63,7 @@ cd models && make                  # exports plinth, lid, console test part, tub
 tools/validate.sh                  # tests, both firmware builds, exports, PDFs, link check
 ```
 
-Print the console test part (`plinth_test.stl`, about 40 minutes) before the full plinth to confirm the board fit. The [build guide](docs/kings-beam-assembly.pdf) has the rest.
+Print the console test part (`plinth_test.stl`, about 2 hours with tree supports) before the full plinth to confirm the board fit. The [build plan](docs/build-plan.md) has sliced times, grams and settings for every part.
 
 ## Repository
 
@@ -83,7 +85,7 @@ Print the console test part (`plinth_test.stl`, about 40 minutes) before the ful
 
 ## Status
 
-Firmware builds and the parser is tested against real responses, but nothing has run on hardware yet. The three things most likely to need a tweak on first flash are display rotation, the touch pressure threshold, and the first LED's data level. The preseason opener is October 5, 2026 (LAL @ SAC); the live and final screens get their first real data then.
+Firmware builds and the parser is tested against real responses, but nothing has run on hardware yet. The three things most likely to need a tweak on first flash are display rotation, the touch pressure threshold, and the first LED's data level. **Known bug:** live games and wins do not show yet, because the ESPN feed it polls drops a game once it starts. The fix is first in the [build plan](docs/build-plan.md).
 
 ## Live win probability (v2, on the bench)
 

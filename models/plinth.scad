@@ -4,7 +4,7 @@
 // console on the front that holds the ESP32-2432S028R display board. The console face leans
 // back 20° so the screen points up at someone at a desk, and nothing above blocks the view.
 //
-// Three printed parts, each printable without supports:
+// Three printed parts. The ring needs tree supports inside the console; the plate and lid need none:
 //   ring   the walls and the console, printed standing up (open top and bottom)
 //   plate  the flat top: arena recess on top, wire hole, drops into a rebate in the ring
 //   lid    the bottom lid, with a tongue under the console
@@ -12,7 +12,7 @@
 //   openscad -o exports/plinth.stl       -D part=\"ring\"  plinth.scad
 //   openscad -o exports/plinth_top.stl   -D part=\"plate\" plinth.scad
 //   openscad -o exports/plinth_lid.stl   -D part=\"lid\"   plinth.scad
-//   openscad -o exports/plinth_test.stl  -D part=\"test\"  plinth.scad   <- console only, ~40 min
+//   openscad -o exports/plinth_test.stl  -D part=\"test\"  plinth.scad   <- console only, ~2 h with supports
 //
 // The arena footprint comes from arena_outline.scad, written by tools/measure_arena.py from
 // the downloaded 220 mm STL. Re-run that script if you print a different size.
@@ -185,7 +185,7 @@ module lid() {
     }
 }
 
-// Console only, for a fit test: ~40 min print.
+// Console only, for a fit test: ~2 h print with tree supports.
 module test_slice() {
     intersection() {
         ring();
